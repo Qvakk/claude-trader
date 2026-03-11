@@ -513,6 +513,9 @@ function connectWebSocket() {
 
 // Update dashboard with new state
 function updateDashboard(state) {
+    // Update base currency from trading pair (e.g., "BTC-USD" -> "BTC")
+    updateBaseCurrency(state.trading_pair);
+
     // Update signal
     const signalEl = document.getElementById('signal-score');
     const score = state.signal.score;
@@ -796,6 +799,8 @@ function updateConfig(config) {
         const [base, quote] = config.trading_pair.split('-');
         document.getElementById('volume-axis-label').textContent = `Vol (${base})`;
         document.getElementById('price-axis-label').textContent = `Price (${quote})`;
+        // Update base currency for portfolio display
+        updateBaseCurrency(config.trading_pair);
     }
 }
 
