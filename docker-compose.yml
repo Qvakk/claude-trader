@@ -1,0 +1,106 @@
+version: "3.8"
+
+services:
+  claude-trader:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: claude-trader
+    
+    # Read environment variables from .env file
+    env_file:
+      - .env
+    
+    # Environment overrides (optional - use if needed)
+    environment:
+      - LOG_FILE=/app/logs/trading_bot.log
+      - DASHBOARD_HOST=0.0.0.0
+      - DASHBOARD_PORT=8081
+    
+    # Volume mounts for persistence
+    volumes:
+      # SQLite database persistence
+      - claude_trader_data:/app/data
+      # Logs persistence
+      - claude_trader_logs:/app/logs
+      # Mount .env file (ensure it exists before running)
+      - ./.env:/app/.env:ro
+    
+    # Restart policy
+    restart: unless-stopped
+    
+    # Resource limits (Pi 5 8GB can handle more)
+    deploy:
+      resources:
+        limits:
+          cpus: '3'
+          memory: 1GB
+        reservations:
+          cpus: '1.5'
+          memory: 512M
+    
+    # Logging configuration
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Dashboard web server (separate from trading bot)
+  claude-trader-dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: claude-trader-dashboard
+    
+    # Read environment variables from .env file
+    env_file:
+      - .env
+    
+    # Environment overrides
+    environment:
+      - LOG_FILE=/app/logs/dashboard.log
+      - DASHBOARD_HOST=0.0.0.0
+      - DASHBOARD_PORT=8081
+    
+    # Port mappings - expose dashboard to host
+    ports:
+      - "8081:8081"  # Dashboard (http://localhost:8081)
+    
+    # Volume mounts for persistence
+    volumes:
+      # SQLite database persistence (same as bot)
+      - claude_trader_data:/app/data
+      # Logs persistence
+      - claude_trader_logs:/app/logs
+      # Mount .env file
+      - ./.env:/app/.env:ro
+    
+    # Start the dashboard server instead of the bot
+    command: python -m src.dashboard.server
+    
+    # Restart policy
+    restart: unless-stopped
+    
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 256M
+        reservations:
+          cpus: '0.5'
+          memory: 128M
+    
+    # Logging configuration
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  claude_trader_data:
+    driver: local
+  claude_trader_logs:
+    driver: local
