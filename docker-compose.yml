@@ -19,10 +19,10 @@ services:
     
     # Volume mounts for persistence
     volumes:
-      # SQLite database persistence
-      - claude_trader_data:/app/data
-      # Logs persistence
-      - claude_trader_logs:/app/logs
+      # SQLite database in repo (./data/trading.db)
+      - ./data:/app/data
+      # Logs persistence in repo
+      - ./logs:/app/logs
       # Mount .env file (ensure it exists before running)
       - ./.env:/app/.env:ro
     
@@ -69,10 +69,10 @@ services:
     
     # Volume mounts for persistence
     volumes:
-      # SQLite database persistence (same as bot)
-      - claude_trader_data:/app/data
-      # Logs persistence
-      - claude_trader_logs:/app/logs
+      # SQLite database in repo (./data/trading.db)
+      - ./data:/app/data
+      # Logs persistence in repo
+      - ./logs:/app/logs
       # Mount .env file
       - ./.env:/app/.env:ro
     
@@ -99,8 +99,4 @@ services:
         max-size: "10m"
         max-file: "3"
 
-volumes:
-  claude_trader_data:
-    driver: local
-  claude_trader_logs:
-    driver: local
+
