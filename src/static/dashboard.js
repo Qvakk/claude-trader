@@ -1109,9 +1109,18 @@ function formatCurrency(value) {
     }).format(value);
 }
 
-// Format BTC amount
+// Format base currency amount (dynamic based on trading pair)
+let currentBaseCurrency = 'BTC';  // Default fallback
+
+function updateBaseCurrency(tradingPair) {
+    if (tradingPair) {
+        const parts = tradingPair.split('-');
+        currentBaseCurrency = parts[0] || 'BTC';
+    }
+}
+
 function formatBTC(value) {
-    return value.toFixed(8) + ' BTC';
+    return value.toFixed(8) + ' ' + currentBaseCurrency;
 }
 
 // FAQ Modal
